@@ -39,3 +39,10 @@ public record CreateRecipeDto(
     string Description,
     IReadOnlyList<Guid> CategoryIds,
     RecipeDetailsDto? Details);
+    
+public record UpdateRecipeDto(
+    Guid Id,
+    string Title,
+    string Description,
+    IReadOnlyList<Guid> CategoryIds,
+    RecipeDetailsDto? Details);

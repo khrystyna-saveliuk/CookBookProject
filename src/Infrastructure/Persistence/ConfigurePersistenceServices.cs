@@ -1,5 +1,6 @@
 ﻿using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
+using Application.Common.Interfaces.Services;
 using Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -32,5 +33,6 @@ public static class ConfigurePersistenceServices
         services.AddScoped<RecipeRepository>();
         services.AddScoped<IRecipeRepository>(provider => provider.GetRequiredService<RecipeRepository>());
         services.AddScoped<IRecipeQueries>(provider => provider.GetRequiredService<RecipeRepository>());
+        services.AddScoped<ITransactionService, TransactionService>();
     }
 }

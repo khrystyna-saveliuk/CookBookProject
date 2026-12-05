@@ -38,4 +38,39 @@ public class RecipesController(ISender sender, IRecipeQueries recipeQueries) : C
             r => RecipeDto.FromDomainModel(r),
             e => e.ToObjectResult());
     }
+    
+    [HttpPut]
+    public async Task<ActionResult<RecipeDto>> UpdateRecipe(
+        [FromBody] UpdateRecipeDto request,
+        CancellationToken cancellationToken)
+    {
+        var input = new UpdateRecipeCommand
+        {
+            RecipeId = request.Id,
+            Title = request.Title,
+            Description = request.Description,
+            CategoryIds = request.CategoryIds,
+            Details = request.Details?.ToDomainModel()
+        };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<ActionResult<RecipeDto>>(
+            r => RecipeDto.FromDomainModel(r),
+            e => e.ToObjectResult());
+    }
+
+    [HttpDelete("{recipeId:guid}")]
+    public async Task<ActionResult> DeleteRecipe(
+        [FromRoute] Guid recipeId,
+        CancellationToken cancellationToken)
+    {
+        var input = new DeleteRecipeCommand { RecipeId = recipeId };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<ActionResult>(
+            _ => NoContent(),
+            e => e.ToObjectResult());
+    }
 }
