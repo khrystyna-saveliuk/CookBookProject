@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using Domain.Categories;
+using Domain.Recipes;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;
@@ -7,6 +8,9 @@ namespace Infrastructure.Persistence;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
 {
     public DbSet<Category> Categories { get; init; }
+    public DbSet<Recipe> Recipes { get; init; }
+    public DbSet<RecipeCategory> RecipeCategories { get; init; }
+    public DbSet<RecipePhoto> RecipePhotos { get; init; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

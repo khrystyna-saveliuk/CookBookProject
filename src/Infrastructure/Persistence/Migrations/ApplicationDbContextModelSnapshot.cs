@@ -46,6 +46,155 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.ToTable("categories", (string)null);
                 });
+
+            modelBuilder.Entity("Domain.Recipes.Recipe", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_recipes");
+
+                    b.HasIndex("Title")
+                        .IsUnique()
+                        .HasDatabaseName("ix_recipes_title");
+
+                    b.ToTable("recipes", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Recipes.RecipeCategory", b =>
+                {
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<Guid>("RecipeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipe_id");
+
+                    b.HasKey("CategoryId", "RecipeId")
+                        .HasName("pk_recipe_categories");
+
+                    b.HasIndex("RecipeId")
+                        .HasDatabaseName("ix_recipe_categories_recipe_id");
+
+                    b.ToTable("recipe_categories", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Recipes.RecipePhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("original_name");
+
+                    b.Property<Guid>("RecipeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipe_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_recipe_photos");
+
+                    b.HasIndex("RecipeId")
+                        .HasDatabaseName("ix_recipe_photos_recipe_id");
+
+                    b.ToTable("recipe_photos", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Recipes.Recipe", b =>
+                {
+                    b.OwnsOne("Domain.Recipes.RecipeDetails", "Details", b1 =>
+                        {
+                            b1.Property<Guid>("RecipeId");
+
+                            b1.Property<int?>("Calories")
+                                .HasJsonPropertyName("calories");
+
+                            b1.Property<int?>("CookingTimeMinutes")
+                                .HasJsonPropertyName("cookingTimeMinutes");
+
+                            b1.Property<int?>("Servings")
+                                .HasJsonPropertyName("servings");
+
+                            b1.HasKey("RecipeId");
+
+                            b1.ToTable("recipes");
+
+                            b1
+                                .ToJson("details")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RecipeId")
+                                .HasConstraintName("fk_recipes_recipes_id");
+                        });
+
+                    b.Navigation("Details")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Recipes.RecipeCategory", b =>
+                {
+                    b.HasOne("Domain.Categories.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_recipe_categories_categories_category_id");
+
+                    b.HasOne("Domain.Recipes.Recipe", "Recipe")
+                        .WithMany("RecipeCategories")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_recipe_categories_recipes_recipe_id");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Recipe");
+                });
+
+            modelBuilder.Entity("Domain.Recipes.RecipePhoto", b =>
+                {
+                    b.HasOne("Domain.Recipes.Recipe", "Recipe")
+                        .WithMany("Photos")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_recipe_photos_recipes_recipe_id");
+
+                    b.Navigation("Recipe");
+                });
+
+            modelBuilder.Entity("Domain.Recipes.Recipe", b =>
+                {
+                    b.Navigation("Photos");
+
+                    b.Navigation("RecipeCategories");
+                });
 #pragma warning restore 612, 618
         }
     }
