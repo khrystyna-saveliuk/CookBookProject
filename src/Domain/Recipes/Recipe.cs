@@ -1,4 +1,6 @@
-﻿namespace Domain.Recipes;
+﻿using Domain.Categories;
+
+namespace Domain.Recipes;
 
 public class Recipe
 {
@@ -33,5 +35,19 @@ public class Recipe
         Description = description;
         Details = details;
         UpdatedAt = DateTime.UtcNow;
+    }
+    public void SetCategories(IReadOnlyCollection<CategoryId> categoryIds)
+    {
+        var toRemove = RecipeCategories.Where(rc => !categoryIds.Contains(rc.CategoryId)).ToList();
+        foreach (var recipeCategory in toRemove)
+        {
+            RecipeCategories.Remove(recipeCategory);
+        }
+
+        var existingIds = RecipeCategories.Select(rc => rc.CategoryId).ToList();
+        foreach (var categoryId in categoryIds.Where(id => !existingIds.Contains(id)))
+        {
+            RecipeCategories.Add(RecipeCategory.New(Id, categoryId));
+        }
     }
 }

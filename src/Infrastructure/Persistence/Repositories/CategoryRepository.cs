@@ -33,4 +33,11 @@ public class CategoryRepository(ApplicationDbContext context) : ICategoryReposit
 
         return category;
     }
+    public async Task<IReadOnlyList<Category>> GetByIds(IReadOnlyList<CategoryId> ids, CancellationToken cancellationToken)
+    {
+        return await context.Categories
+            .AsNoTracking()
+            .Where(x => ids.Contains(x.Id))
+            .ToListAsync(cancellationToken);
+    }
 }
