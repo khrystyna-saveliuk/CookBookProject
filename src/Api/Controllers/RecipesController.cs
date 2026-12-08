@@ -73,4 +73,27 @@ public class RecipesController(ISender sender, IRecipeQueries recipeQueries) : C
             _ => NoContent(),
             e => e.ToObjectResult());
     }
+    
+    [HttpPost("{recipeId:guid}/images")]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<RecipePhotoDto>> UploadImage(
+        [FromRoute] Guid recipeId,
+        IFormFile file,
+        CancellationToken cancellationToken)
+    {
+        await using var stream = file.OpenReadStream();
+
+        var input = new UploadRecipePhotoCommand
+        {
+            RecipeId = recipeId,
+            FileName = file.FileName,
+            FileStream = stream
+        };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<ActionResult<RecipePhotoDto>>(
+            p => RecipePhotoDto.FromDomainModel(p),
+            e => e.ToObjectResult());
+    }
 }

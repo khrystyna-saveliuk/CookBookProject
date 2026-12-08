@@ -12,5 +12,8 @@ public static class ConfigureInfrastructureServices
     {
         services.AddPersistenceServices(configuration);
         services.AddScoped<IEmailSendingService, EmailSendingService>();
+        services.Configure<FileStorageSettings>(configuration.GetSection("FileStorage"));
+        services.AddScoped<IFileStorage, LocalFileStorage>();
+        
     }
 }
