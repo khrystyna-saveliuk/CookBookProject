@@ -35,5 +35,8 @@ public static class ConfigurePersistenceServices
         services.AddScoped<IRecipeQueries>(provider => provider.GetRequiredService<RecipeRepository>());
         services.AddScoped<ITransactionService, TransactionService>();
         services.AddScoped<IRecipePhotoRepository, RecipePhotoRepository>();
+        services.AddScoped<IngredientRepository>();
+        services.AddScoped<IIngredientRepository>(provider => provider.GetRequiredService<IngredientRepository>());
+        services.AddScoped<IIngredientQueries>(provider => provider.GetRequiredService<IngredientRepository>());
     }
 }

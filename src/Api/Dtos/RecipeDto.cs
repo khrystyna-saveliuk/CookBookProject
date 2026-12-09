@@ -9,7 +9,8 @@ public record RecipeDto(
     DateTime CreatedAt,
     DateTime? UpdatedAt,
     RecipeDetailsDto Details,
-    IReadOnlyList<CategoryDto> Categories)
+    IReadOnlyList<CategoryDto> Categories,
+    IReadOnlyList<RecipeIngredientDto> Ingredients)
 {
     public static RecipeDto FromDomainModel(Recipe recipe)
         => new(
@@ -22,7 +23,8 @@ public record RecipeDto(
             recipe.RecipeCategories
                 .Where(rc => rc.Category is not null)
                 .Select(rc => CategoryDto.FromDomainModel(rc.Category!))
-                .ToList());
+                .ToList(),
+            recipe.RecipeIngredients.Select(RecipeIngredientDto.FromDomainModel).ToList());
 }
 
 public record RecipeDetailsDto(int? CookingTimeMinutes, int? Servings, int? Calories)

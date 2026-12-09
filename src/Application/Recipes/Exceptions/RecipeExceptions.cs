@@ -1,4 +1,5 @@
 ﻿using Domain.Categories;
+using Domain.Ingredients;
 using Domain.Recipes;
 
 namespace Application.Recipes.Exceptions;
@@ -23,3 +24,9 @@ public class RecipeCategoriesNotFoundException(RecipeId recipeId, IReadOnlyList<
 
 public class RecipeUnhandledException(RecipeId recipeId, Exception? innerException = null)
     : RecipeException(recipeId, $"Unhandled exception for recipe {recipeId}", innerException);
+    
+public class RecipeIngredientNotFoundException(RecipeId recipeId, IngredientId ingredientId)
+    : RecipeException(recipeId, $"Ingredient not found under id {ingredientId}");
+
+public class RecipeIngredientAlreadyAddedException(RecipeId recipeId, IngredientId ingredientId)
+    : RecipeException(recipeId, $"Ingredient {ingredientId} is already added to recipe {recipeId}");

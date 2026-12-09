@@ -15,6 +15,8 @@ public static class RecipeErrorFactory
                 RecipeNotFoundException => StatusCodes.Status404NotFound,
                 RecipeCategoriesNotFoundException => StatusCodes.Status404NotFound,
                 RecipeUnhandledException => StatusCodes.Status500InternalServerError,
+                RecipeIngredientNotFoundException => StatusCodes.Status404NotFound,
+                RecipeIngredientAlreadyAddedException => StatusCodes.Status409Conflict,
                 _ => throw new NotImplementedException("Recipe error handler is not implemented.")
             }
         };

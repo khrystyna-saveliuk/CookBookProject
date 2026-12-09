@@ -96,4 +96,24 @@ public class RecipesController(ISender sender, IRecipeQueries recipeQueries) : C
             p => RecipePhotoDto.FromDomainModel(p),
             e => e.ToObjectResult());
     }
+    [HttpPost("{recipeId:guid}/ingredients")]
+    public async Task<ActionResult<RecipeDto>> AddIngredient(
+        [FromRoute] Guid recipeId,
+        [FromBody] AddRecipeIngredientDto request,
+        CancellationToken cancellationToken)
+    {
+        var input = new AddRecipeIngredientCommand
+        {
+            RecipeId = recipeId,
+            IngredientId = request.IngredientId,
+            Quantity = request.Quantity,
+            Unit = request.Unit
+        };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<ActionResult<RecipeDto>>(
+            r => RecipeDto.FromDomainModel(r),
+            e => e.ToObjectResult());
+    }
 }
