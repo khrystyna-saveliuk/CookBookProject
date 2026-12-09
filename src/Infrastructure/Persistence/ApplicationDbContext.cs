@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using Domain.Categories;
+using Domain.Ingredients;
 using Domain.Recipes;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Recipe> Recipes { get; init; }
     public DbSet<RecipeCategory> RecipeCategories { get; init; }
     public DbSet<RecipePhoto> RecipePhotos { get; init; }
+    public DbSet<Ingredient> Ingredients { get; init; }
+    public DbSet<RecipeIngredient> RecipeIngredients { get; init; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

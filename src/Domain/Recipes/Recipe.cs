@@ -1,4 +1,5 @@
 ﻿using Domain.Categories;
+using Domain.Ingredients;
 
 namespace Domain.Recipes;
 
@@ -13,6 +14,7 @@ public class Recipe
 
     public ICollection<RecipeCategory> RecipeCategories { get; private set; } = [];
     public ICollection<RecipePhoto> Photos { get; private set; } = [];
+    public ICollection<RecipeIngredient> RecipeIngredients { get; private set; } = [];
 
     private Recipe(RecipeId id, string title, string description, DateTime createdAt, DateTime? updatedAt)
     {
@@ -49,5 +51,10 @@ public class Recipe
         {
             RecipeCategories.Add(RecipeCategory.New(Id, categoryId));
         }
+    }
+    public void AddIngredient(IngredientId ingredientId, decimal quantity, MeasurementUnit unit)
+    {
+        RecipeIngredients.Add(RecipeIngredient.New(Id, ingredientId, quantity, unit));
+        UpdatedAt = DateTime.UtcNow;
     }
 }

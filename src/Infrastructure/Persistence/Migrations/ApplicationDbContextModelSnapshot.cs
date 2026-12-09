@@ -47,6 +47,31 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("categories", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Ingredients.Ingredient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ingredients");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ingredients_name");
+
+                    b.ToTable("ingredients", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Recipes.Recipe", b =>
                 {
                     b.Property<Guid>("Id")
@@ -98,6 +123,36 @@ namespace Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_recipe_categories_recipe_id");
 
                     b.ToTable("recipe_categories", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Recipes.RecipeIngredient", b =>
+                {
+                    b.Property<Guid>("IngredientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ingredient_id");
+
+                    b.Property<Guid>("RecipeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipe_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("unit");
+
+                    b.HasKey("IngredientId", "RecipeId")
+                        .HasName("pk_recipe_ingredients");
+
+                    b.HasIndex("RecipeId")
+                        .HasDatabaseName("ix_recipe_ingredients_recipe_id");
+
+                    b.ToTable("recipe_ingredients", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Recipes.RecipePhoto", b =>
@@ -177,6 +232,27 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Recipe");
                 });
 
+            modelBuilder.Entity("Domain.Recipes.RecipeIngredient", b =>
+                {
+                    b.HasOne("Domain.Ingredients.Ingredient", "Ingredient")
+                        .WithMany()
+                        .HasForeignKey("IngredientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_recipe_ingredients_ingredients_ingredient_id");
+
+                    b.HasOne("Domain.Recipes.Recipe", "Recipe")
+                        .WithMany("RecipeIngredients")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_recipe_ingredients_recipes_recipe_id");
+
+                    b.Navigation("Ingredient");
+
+                    b.Navigation("Recipe");
+                });
+
             modelBuilder.Entity("Domain.Recipes.RecipePhoto", b =>
                 {
                     b.HasOne("Domain.Recipes.Recipe", "Recipe")
@@ -194,6 +270,8 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Photos");
 
                     b.Navigation("RecipeCategories");
+
+                    b.Navigation("RecipeIngredients");
                 });
 #pragma warning restore 612, 618
         }
